@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from "react";
 import { contactInfo, personalInfo } from "../../data/portfolioData";
+import emailjs from "@emailjs/browser";
 import {
   FaGithub, FaLinkedinIn, FaEnvelope, FaMapMarkerAlt, FaFileAlt,
   FaPaperPlane
@@ -39,13 +40,18 @@ const Contact = () => {
     e.preventDefault();
     setStatus("sending");
 
-    // Simulate form submission — replace with actual email service integration
     try {
-      await new Promise((resolve) => setTimeout(resolve, 1500));
+      await emailjs.sendForm(
+        "service_cr5b5fe",
+        "template_9ae8tho",
+        e.target,
+        "86yP0-wOUmLIwVStF"
+      );
       setStatus("success");
       setFormData({ name: "", email: "", message: "" });
       setTimeout(() => setStatus("idle"), 5000);
-    } catch {
+    } catch (error) {
+      console.error("EmailJS send failed:", error);
       setStatus("error");
       setTimeout(() => setStatus("idle"), 3000);
     }

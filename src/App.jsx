@@ -21,15 +21,32 @@ const App = () => {
     }
   });
 
+  // Color theme state — persisted in localStorage (violet, blue, green)
+  const [colorTheme, setColorTheme] = useState(() => {
+    try {
+      return localStorage.getItem("portfolio-color-scheme") || "violet";
+    } catch {
+      return "violet";
+    }
+  });
+
   const [mousePos, setMousePos] = useState({ x: -500, y: -500 });
 
-  // Apply theme
+  // Apply light/dark theme
   useEffect(() => {
     document.documentElement.setAttribute("data-theme", theme);
     try {
       localStorage.setItem("portfolio-theme", theme);
     } catch {}
   }, [theme]);
+
+  // Apply color scheme theme (violet, blue, green)
+  useEffect(() => {
+    document.documentElement.setAttribute("data-color-scheme", colorTheme);
+    try {
+      localStorage.setItem("portfolio-color-scheme", colorTheme);
+    } catch {}
+  }, [colorTheme]);
 
   const toggleTheme = useCallback(() => {
     setTheme((prev) => (prev === "dark" ? "light" : "dark"));
@@ -88,7 +105,12 @@ const App = () => {
 
       {/* Main Content */}
       <div className="main-content">
-        <Navbar theme={theme} toggleTheme={toggleTheme} />
+        <Navbar
+          theme={theme}
+          toggleTheme={toggleTheme}
+          colorTheme={colorTheme}
+          setColorTheme={setColorTheme}
+        />
         <Hero />
         <div className="gradient-divider" />
         <About />

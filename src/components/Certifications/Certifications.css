@@ -103,7 +103,7 @@
   height: 280px;
   overflow: hidden;
   cursor: pointer;
-  background: linear-gradient(135deg, rgba(124,106,239,0.06), rgba(168,85,247,0.06));
+  background: linear-gradient(135deg, var(--accent-glow), var(--accent-glow));
   display: flex;
   align-items: center;
   justify-content: center;

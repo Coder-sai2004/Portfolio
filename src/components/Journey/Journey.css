@@ -221,7 +221,7 @@
   align-items: center;
   justify-content: center;
   gap: 4px;
-  background: linear-gradient(135deg, rgba(124,106,239,0.08), rgba(168,85,247,0.08));
+  background: linear-gradient(135deg, var(--accent-glow), var(--accent-glow));
   color: var(--text-muted);
   font-size: 0.8rem;
 }

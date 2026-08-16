@@ -5,7 +5,7 @@ import { HiOutlineSun, HiOutlineMoon } from "react-icons/hi2";
 import { HiOutlineDocumentText, HiOutlineMenu, HiOutlineX } from "react-icons/hi";
 import "./Navbar.css";
 
-const Navbar = ({ theme, toggleTheme }) => {
+const Navbar = ({ theme, toggleTheme, colorTheme = "violet", setColorTheme }) => {
   const [activeSection, setActiveSection] = useState("home");
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -105,6 +105,31 @@ const Navbar = ({ theme, toggleTheme }) => {
             <span>Resume</span>
           </a>
 
+          {/* Theme Color Switcher — 3 small circular buttons representing theme colors: violet, blue, green */}
+          <div className="navbar__color-switcher" role="group" aria-label="Theme color switcher">
+            <button
+              type="button"
+              className={`navbar__color-btn navbar__color-btn--violet ${colorTheme === "violet" ? "navbar__color-btn--active" : ""}`}
+              onClick={() => setColorTheme?.("violet")}
+              aria-label="Violet Theme"
+              title="Violet Theme"
+            />
+            <button
+              type="button"
+              className={`navbar__color-btn navbar__color-btn--blue ${colorTheme === "blue" ? "navbar__color-btn--active" : ""}`}
+              onClick={() => setColorTheme?.("blue")}
+              aria-label="Blue Theme"
+              title="Blue Theme"
+            />
+            <button
+              type="button"
+              className={`navbar__color-btn navbar__color-btn--green ${colorTheme === "green" ? "navbar__color-btn--active" : ""}`}
+              onClick={() => setColorTheme?.("green")}
+              aria-label="Green Theme"
+              title="Green Theme"
+            />
+          </div>
+
           {/* Mobile Hamburger */}
           <button
             className="navbar__hamburger"
@@ -136,6 +161,32 @@ const Navbar = ({ theme, toggleTheme }) => {
             {theme === "dark" ? <HiOutlineSun size={22} /> : <HiOutlineMoon size={22} />}
             <span>{theme === "dark" ? "Light Mode" : "Dark Mode"}</span>
           </button>
+
+          {/* Mobile Theme Color Switcher */}
+          <div className="navbar__color-switcher navbar__color-switcher--mobile" role="group" aria-label="Theme color switcher">
+            <button
+              type="button"
+              className={`navbar__color-btn navbar__color-btn--violet ${colorTheme === "violet" ? "navbar__color-btn--active" : ""}`}
+              onClick={() => { setColorTheme?.("violet"); setMobileOpen(false); }}
+              aria-label="Violet Theme"
+              title="Violet Theme"
+            />
+            <button
+              type="button"
+              className={`navbar__color-btn navbar__color-btn--blue ${colorTheme === "blue" ? "navbar__color-btn--active" : ""}`}
+              onClick={() => { setColorTheme?.("blue"); setMobileOpen(false); }}
+              aria-label="Blue Theme"
+              title="Blue Theme"
+            />
+            <button
+              type="button"
+              className={`navbar__color-btn navbar__color-btn--green ${colorTheme === "green" ? "navbar__color-btn--active" : ""}`}
+              onClick={() => { setColorTheme?.("green"); setMobileOpen(false); }}
+              aria-label="Green Theme"
+              title="Green Theme"
+            />
+          </div>
+
           <a
             href={personalInfo.resumeUrl}
             target="_blank"
