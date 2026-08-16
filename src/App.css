@@ -1,0 +1,532 @@
+/* ============================================================
+   App.css — Global Design System
+   Only cross-cutting styles: tokens, background, resets, 
+   animations, prefers-reduced-motion. Section-specific styles
+   live in each component's own CSS file.
+   ============================================================ */
+
+/* ---------- Base Reset ---------- */
+*,
+*::before,
+*::after {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  font-family: 'Inter', 'Outfit', system-ui, -apple-system, sans-serif;
+  line-height: 1.6;
+  overflow-x: hidden;
+}
+
+a {
+  text-decoration: none;
+  color: inherit;
+}
+
+ul, ol {
+  list-style: none;
+}
+
+img {
+  max-width: 100%;
+  display: block;
+}
+
+button {
+  cursor: pointer;
+  border: none;
+  outline: none;
+  font-family: inherit;
+}
+
+/* ---------- CSS Variable Tokens (Dark Mode — Default) ---------- */
+:root {
+  /* Accent gradient — softer purple-blue inspired by old portfolio */
+  --accent-blue: #7c6aef;
+  --accent-purple: #a855f7;
+  --accent-cyan: #06b6d4;
+  --accent-gradient: linear-gradient(135deg, #7c6aef, #a855f7);
+  --accent-gradient-reverse: linear-gradient(135deg, #a855f7, #7c6aef);
+  --accent-glow: rgba(124, 106, 239, 0.25);
+
+  /* Backgrounds — warmer deep navy instead of pure black */
+  --bg-primary: #0a0b10;
+  --bg-secondary: #10121a;
+  --bg-gradient: linear-gradient(135deg, #0a0b10 0%, #0d0f18 50%, #10121a 100%);
+
+  /* Text */
+  --text-primary: #f3f4f6;
+  --text-secondary: #9ca3af;
+  --text-muted: #6f7394;
+
+  /* Glass card — translucent frosted glass */
+  --glass-bg: rgba(255, 255, 255, 0.035);
+  --glass-border: 1px solid rgba(255, 255, 255, 0.08);
+  --glass-shadow: 0 8px 32px rgba(0, 0, 0, 0.35);
+  --glass-blur: blur(14px);
+
+  /* Glass card hover */
+  --glass-bg-hover: rgba(255, 255, 255, 0.07);
+  --glass-shadow-hover: 0 12px 40px rgba(0, 0, 0, 0.45);
+  --glass-border-glow: rgba(124, 106, 239, 0.45);
+
+  /* Spacing scale */
+  --space-xs: 0.25rem;
+  --space-sm: 0.5rem;
+  --space-md: 1rem;
+  --space-lg: 1.5rem;
+  --space-xl: 2rem;
+  --space-2xl: 3rem;
+  --space-3xl: 4rem;
+  --space-4xl: 6rem;
+
+  /* Border radius */
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 24px;
+  --radius-full: 9999px;
+
+  /* Transitions */
+  --transition-fast: 0.2s ease;
+  --transition-base: 0.3s ease;
+  --transition-slow: 0.5s ease;
+  --transition-spring: 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+
+  /* Section — wider container to fix excessive side gaps */
+  --section-padding: 6rem clamp(20px, 4vw, 80px);
+  --section-max-width: 1440px;
+
+  /* Navbar */
+  --navbar-height: 70px;
+  --navbar-glass: rgba(10, 11, 16, 0.82);
+
+  /* Divider */
+  --divider-gradient: linear-gradient(90deg, transparent, var(--accent-blue), var(--accent-purple), transparent);
+}
+
+/* ---------- Light Mode Overrides ---------- */
+[data-theme="light"] {
+  --accent-blue: #7c3aed;
+  --accent-purple: #a855f7;
+  --accent-gradient: linear-gradient(135deg, #7c3aed, #a855f7);
+  --accent-gradient-reverse: linear-gradient(135deg, #a855f7, #7c3aed);
+
+  --bg-primary: #f8f9fc;
+  --bg-secondary: #ffffff;
+  --bg-gradient: linear-gradient(135deg, #f8f9fc 0%, #f0f2f8 50%, #eef0f7 100%);
+
+  --text-primary: #111827;
+  --text-secondary: #4b5563;
+  --text-muted: #6b7280;
+
+  --glass-bg: rgba(255, 255, 255, 0.65);
+  --glass-border: 1px solid rgba(0, 0, 0, 0.06);
+  --glass-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
+  --glass-blur: blur(14px);
+
+  --glass-bg-hover: rgba(255, 255, 255, 0.85);
+  --glass-shadow-hover: 0 8px 28px rgba(0, 0, 0, 0.1);
+  --glass-border-glow: rgba(124, 58, 237, 0.3);
+
+  --navbar-glass: rgba(248, 249, 252, 0.88);
+
+  --accent-glow: rgba(124, 58, 237, 0.12);
+}
+
+/* ---------- Body Background ---------- */
+body {
+  background: var(--bg-gradient);
+  color: var(--text-primary);
+  min-height: 100vh;
+  position: relative;
+}
+
+/* ---------- Background Glow Blobs (Dark Mode) ---------- */
+.bg-glow {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 0;
+  overflow: hidden;
+}
+
+.bg-glow__blob {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(120px);
+  opacity: 0.10;
+}
+
+.bg-glow__blob--1 {
+  width: 600px;
+  height: 600px;
+  background: var(--accent-blue);
+  top: -200px;
+  left: -200px;
+}
+
+.bg-glow__blob--2 {
+  width: 500px;
+  height: 500px;
+  background: var(--accent-purple);
+  bottom: -150px;
+  right: -150px;
+}
+
+.bg-glow__blob--3 {
+  width: 400px;
+  height: 400px;
+  background: var(--accent-cyan);
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  opacity: 0.06;
+}
+
+[data-theme="light"] .bg-glow__blob {
+  opacity: 0.06;
+}
+
+/* ---------- Snowfall / Particles (Dark Mode Only) ---------- */
+.snowfall {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 1;
+  overflow: hidden;
+}
+
+.snowfall__particle {
+  position: absolute;
+  width: 2px;
+  height: 2px;
+  background: rgba(255, 255, 255, 0.2);
+  border-radius: 50%;
+  animation: snowfall-drift linear infinite;
+}
+
+@keyframes snowfall-drift {
+  0% {
+    transform: translateY(-10px) translateX(0);
+    opacity: 0;
+  }
+  10% {
+    opacity: 0.25;
+  }
+  90% {
+    opacity: 0.25;
+  }
+  100% {
+    transform: translateY(100vh) translateX(30px);
+    opacity: 0;
+  }
+}
+
+[data-theme="light"] .snowfall {
+  display: none;
+}
+
+/* ---------- Light Mode Dot Pattern ---------- */
+.dot-pattern {
+  display: none;
+}
+
+[data-theme="light"] .dot-pattern {
+  display: block;
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 1;
+  background-image: radial-gradient(circle, rgba(59, 130, 246, 0.08) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+/* ---------- Mouse Glow Follower ---------- */
+.mouse-glow {
+  position: fixed;
+  width: 300px;
+  height: 300px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(59, 130, 246, 0.08) 0%, transparent 70%);
+  pointer-events: none;
+  z-index: 2;
+  transform: translate(-50%, -50%);
+  transition: left 0.3s ease, top 0.3s ease;
+  will-change: left, top;
+}
+
+[data-theme="light"] .mouse-glow {
+  background: radial-gradient(circle, rgba(59, 130, 246, 0.04) 0%, transparent 70%);
+}
+
+/* ---------- Main Content Container ---------- */
+.main-content {
+  position: relative;
+  z-index: 10;
+}
+
+/* ---------- Section Base ---------- */
+.section {
+  padding: var(--section-padding);
+  max-width: var(--section-max-width);
+  margin: 0 auto;
+  position: relative;
+}
+
+.section__header {
+  text-align: center;
+  margin-bottom: var(--space-3xl);
+}
+
+.section__title {
+  font-family: 'Outfit', sans-serif;
+  font-size: clamp(2rem, 5vw, 3rem);
+  font-weight: 800;
+  background: var(--accent-gradient);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  margin-bottom: var(--space-sm);
+}
+
+.section__subtitle {
+  font-size: clamp(0.95rem, 2vw, 1.1rem);
+  color: var(--text-secondary);
+  max-width: 600px;
+  margin: 0 auto;
+}
+
+/* ---------- Glass Card Utility ---------- */
+.glass-card {
+  background: var(--glass-bg);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: var(--glass-border);
+  box-shadow: var(--glass-shadow);
+  border-radius: var(--radius-lg);
+  transition: transform var(--transition-base),
+              box-shadow var(--transition-base),
+              border-color var(--transition-base),
+              background var(--transition-base);
+}
+
+.glass-card:hover {
+  transform: translateY(-6px);
+  box-shadow: var(--glass-shadow-hover);
+  background: var(--glass-bg-hover);
+  border-color: var(--glass-border-glow);
+}
+
+/* Active Section Card Glow (Automatic emphasis when viewing section) */
+section[data-active="true"] .glass-card {
+  border-color: rgba(124, 106, 239, 0.35);
+  box-shadow: 0 8px 32px rgba(124, 106, 239, 0.15), 0 0 24px rgba(124, 106, 239, 0.12);
+}
+
+[data-theme="light"] section[data-active="true"] .glass-card {
+  border-color: rgba(124, 58, 237, 0.3);
+  box-shadow: 0 8px 28px rgba(124, 58, 237, 0.14), 0 0 20px rgba(124, 58, 237, 0.08);
+}
+
+/* ---------- Gradient Divider ---------- */
+.gradient-divider {
+  width: 100%;
+  max-width: var(--section-max-width);
+  margin: 0 auto;
+  height: 1px;
+  background: var(--divider-gradient);
+  border: none;
+  position: relative;
+  overflow: visible;
+}
+
+.gradient-divider::after {
+  content: '';
+  position: absolute;
+  top: -2px;
+  left: 0;
+  right: 0;
+  height: 5px;
+  background: var(--divider-gradient);
+  filter: blur(4px);
+  opacity: 0.5;
+}
+
+/* ---------- Section Reveal on Scroll ---------- */
+.reveal {
+  opacity: 0;
+  transform: scale(0.97) translateY(40px);
+  transition: opacity 0.8s ease, transform 0.8s ease;
+}
+
+.reveal.revealed {
+  opacity: 1;
+  transform: scale(1) translateY(0);
+}
+
+/* ---------- Accent Buttons ---------- */
+.btn-primary {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-sm);
+  padding: 0.75rem 1.75rem;
+  background: var(--accent-gradient);
+  color: #fff;
+  font-weight: 600;
+  font-size: 0.95rem;
+  border-radius: var(--radius-full);
+  border: none;
+  transition: transform var(--transition-base),
+              box-shadow var(--transition-base);
+  position: relative;
+  overflow: hidden;
+}
+
+.btn-primary::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, rgba(255,255,255,0.1), transparent);
+  opacity: 0;
+  transition: opacity var(--transition-base);
+}
+
+.btn-primary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 30px rgba(124, 106, 239, 0.35);
+}
+
+.btn-primary:hover::before {
+  opacity: 1;
+}
+
+.btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-sm);
+  padding: 0.75rem 1.75rem;
+  background: var(--glass-bg);
+  backdrop-filter: blur(12px);
+  color: var(--text-primary);
+  font-weight: 600;
+  font-size: 0.95rem;
+  border-radius: var(--radius-full);
+  border: var(--glass-border);
+  transition: transform var(--transition-base),
+              box-shadow var(--transition-base),
+              border-color var(--transition-base);
+}
+
+.btn-secondary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 30px rgba(168, 85, 247, 0.25);
+  border-color: var(--glass-border-glow);
+}
+
+/* ---------- Tooltip Utility ---------- */
+.tooltip-wrapper {
+  position: relative;
+}
+
+.tooltip-wrapper::after {
+  content: attr(data-tooltip);
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: 50%;
+  transform: translateX(-50%) translateY(4px);
+  padding: 4px 10px;
+  background: rgba(0, 0, 0, 0.85);
+  color: #fff;
+  font-size: 0.75rem;
+  font-weight: 500;
+  border-radius: 6px;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--transition-fast), transform var(--transition-fast);
+  z-index: 100;
+}
+
+.tooltip-wrapper:hover::after {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+[data-theme="light"] .tooltip-wrapper::after {
+  background: rgba(30, 41, 59, 0.9);
+}
+
+/* ---------- prefers-reduced-motion ---------- */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+
+  .snowfall,
+  .mouse-glow {
+    display: none !important;
+  }
+
+  .reveal {
+    opacity: 1;
+    transform: none;
+  }
+
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+/* ---------- Scrollbar Styling ---------- */
+::-webkit-scrollbar {
+  width: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--bg-primary);
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(124, 106, 239, 0.3);
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(124, 106, 239, 0.5);
+}
+
+/* ---------- Responsive Breakpoints ---------- */
+@media (max-width: 768px) {
+  :root {
+    --section-padding: 4rem 1.25rem;
+    --navbar-height: 60px;
+  }
+}
+
+@media (max-width: 480px) {
+  :root {
+    --section-padding: 3rem 1rem;
+  }
+}

@@ -1,0 +1,128 @@
+/* ============================================================
+   Skills.css — 6-card grid with floating icons and tooltips
+   ============================================================ */
+
+.skills__grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--space-lg);
+}
+
+.skills__card {
+  padding: var(--space-xl);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-lg);
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+  background: rgba(16, 18, 26, 0.35);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+[data-theme="light"] .skills__card {
+  background: rgba(255, 255, 255, 0.45);
+  border-color: rgba(0, 0, 0, 0.08);
+}
+
+.skills__card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: var(--accent-gradient);
+  opacity: 0;
+  transition: opacity var(--transition-base);
+}
+
+.skills__card:hover::before {
+  opacity: 1;
+}
+
+.skills__card-title {
+  font-family: 'Outfit', sans-serif;
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-sm);
+}
+
+.skills__icons {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-lg);
+}
+
+.skills__icon-wrapper {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 52px;
+  height: 52px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: var(--radius-md);
+  transition: transform var(--transition-base),
+              box-shadow var(--transition-base),
+              border-color var(--transition-base),
+              background var(--transition-base);
+  animation: iconFloat var(--float-duration, 3s) ease-in-out infinite alternate;
+  animation-delay: var(--float-delay, 0s);
+}
+
+[data-theme="light"] .skills__icon-wrapper {
+  background: rgba(124, 58, 237, 0.04);
+  border-color: rgba(124, 58, 237, 0.08);
+}
+
+@keyframes iconFloat {
+  0% {
+    transform: translateY(0) translateX(0);
+  }
+  33% {
+    transform: translateY(-3px) translateX(1px);
+  }
+  66% {
+    transform: translateY(1px) translateX(-2px);
+  }
+  100% {
+    transform: translateY(-2px) translateX(2px);
+  }
+}
+
+.skills__icon-wrapper:hover {
+  transform: translateY(-6px) scale(1.1) !important;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3), 0 0 20px var(--icon-color, rgba(59, 130, 246, 0.3));
+  border-color: var(--icon-color, var(--glass-border-glow));
+  background: rgba(255, 255, 255, 0.08);
+  animation-play-state: paused;
+}
+
+[data-theme="light"] .skills__icon-wrapper:hover {
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1), 0 0 20px color-mix(in srgb, var(--icon-color, var(--accent-blue)) 30%, transparent);
+}
+
+/* Responsive */
+@media (max-width: 968px) {
+  .skills__grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 480px) {
+  .skills__grid {
+    grid-template-columns: 1fr;
+  }
+
+  .skills__card {
+    padding: var(--space-lg);
+  }
+}
