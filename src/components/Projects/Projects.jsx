@@ -1,18 +1,29 @@
 import { useState, useEffect, useRef } from "react";
-import { projects } from "../../data/portfolioData";
+import { usePortfolio } from "../../context/portfolioStore";
+import { resolveAssetUrl } from "../../data/assetRegistry";
 import { FaGithub, FaExternalLinkAlt, FaChevronLeft, FaChevronRight } from "react-icons/fa";
 import "./Projects.css";
 
 const Projects = () => {
+  const { portfolio } = usePortfolio();
+  const visibleProjects = (portfolio.projects || []).filter((p) => p.visible !== false);
+
   const [current, setCurrent] = useState(0);
   const [direction, setDirection] = useState("next");
   const [isAnimating, setIsAnimating] = useState(false);
   const sectionRef = useRef(null);
 
-  const total = projects.length;
+  const total = visibleProjects.length;
+  const safeCurrent = total > 0 ? current % total : 0;
+
+  useEffect(() => {
+    if (total > 0 && current >= total) {
+      setCurrent(0);
+    }
+  }, [current, total]);
 
   const navigate = (dir) => {
-    if (isAnimating) return;
+    if (isAnimating || total <= 1) return;
     setIsAnimating(true);
     setDirection(dir);
     setTimeout(() => {
@@ -24,9 +35,9 @@ const Projects = () => {
   };
 
   const goToProject = (index) => {
-    if (isAnimating || index === current) return;
+    if (isAnimating || index === safeCurrent) return;
     setIsAnimating(true);
-    setDirection(index > current ? "next" : "prev");
+    setDirection(index > safeCurrent ? "next" : "prev");
     setTimeout(() => {
       setCurrent(index);
       setIsAnimating(false);
@@ -48,9 +59,12 @@ const Projects = () => {
     items?.forEach((item) => observer.observe(item));
 
     return () => observer.disconnect();
-  }, []);
+  }, [total]);
 
-  const project = projects[current];
+  if (total === 0) return null;
+
+  const project = visibleProjects[safeCurrent];
+  const projectImage = resolveAssetUrl(project.image);
 
   return (
     <section id="projects" className="projects section" ref={sectionRef}>
@@ -65,13 +79,13 @@ const Projects = () => {
         {/* Progress */}
         <div className="projects__progress">
           <span className="projects__counter">
-            {String(current + 1).padStart(2, "0")} / {String(total).padStart(2, "0")}
+            {String(safeCurrent + 1).padStart(2, "0")} / {String(total).padStart(2, "0")}
           </span>
           <div className="projects__dots">
-            {projects.map((_, i) => (
+            {visibleProjects.map((_, i) => (
               <button
                 key={i}
-                className={`projects__dot ${i === current ? "projects__dot--active" : ""}`}
+                className={`projects__dot ${i === safeCurrent ? "projects__dot--active" : ""}`}
                 onClick={() => goToProject(i)}
                 aria-label={`Go to project ${i + 1}`}
               />
@@ -80,12 +94,16 @@ const Projects = () => {
         </div>
 
         {/* Navigation Arrows */}
-        <button className="projects__nav projects__nav--prev" onClick={() => navigate("prev")} aria-label="Previous project">
-          <FaChevronLeft size={18} />
-        </button>
-        <button className="projects__nav projects__nav--next" onClick={() => navigate("next")} aria-label="Next project">
-          <FaChevronRight size={18} />
-        </button>
+        {total > 1 && (
+          <>
+            <button className="projects__nav projects__nav--prev" onClick={() => navigate("prev")} aria-label="Previous project">
+              <FaChevronLeft size={18} />
+            </button>
+            <button className="projects__nav projects__nav--next" onClick={() => navigate("next")} aria-label="Next project">
+              <FaChevronRight size={18} />
+            </button>
+          </>
+        )}
 
         {/* Project Card */}
         <div className={`projects__card glass-card ${isAnimating ? `projects__card--exit-${direction}` : "projects__card--enter"}`}>
@@ -96,8 +114,8 @@ const Projects = () => {
 
           {/* Screenshot */}
           <div className="projects__image">
-            {project.image ? (
-              <img src={project.image} alt={project.title} />
+            {projectImage ? (
+              <img src={projectImage} alt={project.title} />
             ) : (
               <div className="projects__image-placeholder">
                 <span>📁</span>
@@ -114,14 +132,14 @@ const Projects = () => {
 
             {/* Tech Stack */}
             <div className="projects__tech-stack">
-              {project.techStack.map((tech, i) => (
+              {(project.techStack || []).map((tech, i) => (
                 <span key={i} className="projects__tech-chip">{tech}</span>
               ))}
             </div>
 
             {/* Highlights */}
             <ul className="projects__highlights">
-              {project.highlights.map((h, i) => (
+              {(project.highlights || []).map((h, i) => (
                 <li key={i} className="projects__highlight">
                   <span className="projects__highlight-check">✔</span>
                   {h}
@@ -133,10 +151,12 @@ const Projects = () => {
             <div className="projects__footer">
               <span className="projects__year-badge">Built in {project.year}</span>
               <div className="projects__actions">
-                <a href={project.github} target="_blank" rel="noopener noreferrer" className="btn-primary">
-                  <FaGithub size={16} />
-                  GitHub
-                </a>
+                {project.github && project.github !== "#" && (
+                  <a href={project.github} target="_blank" rel="noopener noreferrer" className="btn-primary">
+                    <FaGithub size={16} />
+                    GitHub
+                  </a>
+                )}
                 {project.liveDemo && project.liveDemo !== "#" && (
                   <a href={project.liveDemo} target="_blank" rel="noopener noreferrer" className="btn-secondary">
                     <FaExternalLinkAlt size={14} />

@@ -1,11 +1,15 @@
 import { useState, useEffect, useCallback } from "react";
 import { navLinks } from "./navbarData";
-import { personalInfo } from "../../data/portfolioData";
+import { usePortfolio } from "../../context/portfolioStore";
+import { resolveAssetUrl } from "../../data/assetRegistry";
 import { HiOutlineSun, HiOutlineMoon } from "react-icons/hi2";
 import { HiOutlineDocumentText, HiOutlineMenu, HiOutlineX } from "react-icons/hi";
 import "./Navbar.css";
 
 const Navbar = ({ theme, toggleTheme, colorTheme = "violet", setColorTheme }) => {
+  const { portfolio } = usePortfolio();
+  const { personalInfo } = portfolio;
+  const resumeHref = resolveAssetUrl(personalInfo.resumeUrl) || "/resume.pdf";
   const [activeSection, setActiveSection] = useState("home");
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -66,7 +70,7 @@ const Navbar = ({ theme, toggleTheme, colorTheme = "violet", setColorTheme }) =>
         {/* Logo */}
         <a href="#home" className="navbar__logo" onClick={(e) => handleNavClick(e, "#home")}>
           <span className="navbar__logo-text">
-            <span className="navbar__logo-accent">Tanuku Ram Sai</span>
+            <span className="navbar__logo-accent">{personalInfo.name}</span>
           </span>
         </a>
 
@@ -96,7 +100,7 @@ const Navbar = ({ theme, toggleTheme, colorTheme = "violet", setColorTheme }) =>
           </button>
 
           <a
-            href={personalInfo.resumeUrl}
+            href={resumeHref}
             target="_blank"
             rel="noopener noreferrer"
             className="navbar__resume-btn"
@@ -188,7 +192,7 @@ const Navbar = ({ theme, toggleTheme, colorTheme = "violet", setColorTheme }) =>
           </div>
 
           <a
-            href={personalInfo.resumeUrl}
+            href={resumeHref}
             target="_blank"
             rel="noopener noreferrer"
             className="btn-primary"

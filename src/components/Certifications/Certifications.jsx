@@ -1,19 +1,31 @@
-import { useState, useEffect, useRef } from "react";
-import { certifications } from "../../data/portfolioData";
-import { FaChevronLeft, FaChevronRight, FaTimes, FaExternalLinkAlt, FaDownload, FaCheckCircle } from "react-icons/fa";
+import { useState, useEffect, useRef, useCallback } from "react";
+import { usePortfolio } from "../../context/portfolioStore";
+import { resolveAssetUrl } from "../../data/assetRegistry";
+import DynamicIcon from "../common/DynamicIcon";
+import { FaChevronLeft, FaChevronRight, FaTimes, FaDownload, FaCheckCircle, FaExternalLinkAlt } from "react-icons/fa";
 import "./Certifications.css";
 
 const Certifications = () => {
+  const { portfolio } = usePortfolio();
+  const visibleCerts = (portfolio.certifications || []).filter((c) => c.visible !== false);
+
   const [current, setCurrent] = useState(0);
   const [direction, setDirection] = useState("next");
   const [isAnimating, setIsAnimating] = useState(false);
   const [modalOpen, setModalOpen] = useState(false);
   const sectionRef = useRef(null);
 
-  const total = certifications.length;
+  const total = visibleCerts.length;
+  const safeCurrent = total > 0 ? current % total : 0;
 
-  const navigate = (dir) => {
-    if (isAnimating) return;
+  useEffect(() => {
+    if (total > 0 && current >= total) {
+      setCurrent(0);
+    }
+  }, [current, total]);
+
+  const navigate = useCallback((dir) => {
+    if (isAnimating || total <= 1) return;
     setIsAnimating(true);
     setDirection(dir);
     setTimeout(() => {
@@ -22,7 +34,7 @@ const Certifications = () => {
       );
       setIsAnimating(false);
     }, 400);
-  };
+  }, [isAnimating, total]);
 
   // Reveal
   useEffect(() => {
@@ -39,20 +51,39 @@ const Certifications = () => {
     items?.forEach((item) => observer.observe(item));
 
     return () => observer.disconnect();
-  }, []);
+  }, [total]);
 
-  // Keyboard navigation
+  // Keyboard navigation (scoped to modal or focused section, never hijacking form inputs)
   useEffect(() => {
     const handleKeyDown = (e) => {
+      if (e.key === "Escape" && modalOpen) {
+        setModalOpen(false);
+        return;
+      }
+
+      const tag = e.target?.tagName;
+      if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || e.target?.isContentEditable) {
+        return;
+      }
+
+      const isFocusedInSection = sectionRef.current?.contains(document.activeElement);
+      if (!modalOpen && !isFocusedInSection) return;
+
       if (e.key === "ArrowLeft") navigate("prev");
       if (e.key === "ArrowRight") navigate("next");
-      if (e.key === "Escape") setModalOpen(false);
     };
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [isAnimating]);
+  }, [modalOpen, navigate]);
 
-  const cert = certifications[current];
+  if (total === 0) return null;
+
+  const cert = visibleCerts[safeCurrent];
+  const certImageUrl = resolveAssetUrl(cert.image);
+  const verifyUrlResolved = resolveAssetUrl(cert.verifyUrl);
+  const hasExternalVerify =
+    typeof verifyUrlResolved === "string" &&
+    (verifyUrlResolved.startsWith("http://") || verifyUrlResolved.startsWith("https://"));
 
   return (
     <section id="certifications" className="certifications section" ref={sectionRef}>
@@ -64,16 +95,20 @@ const Certifications = () => {
       <div className="certs__showcase reveal">
         {/* Page Indicator */}
         <div className="certs__page-indicator">
-          {current + 1} / {total}
+          {safeCurrent + 1} / {total}
         </div>
 
         {/* Nav Arrows */}
-        <button className="certs__nav certs__nav--prev" onClick={() => navigate("prev")} aria-label="Previous certificate">
-          <FaChevronLeft size={18} />
-        </button>
-        <button className="certs__nav certs__nav--next" onClick={() => navigate("next")} aria-label="Next certificate">
-          <FaChevronRight size={18} />
-        </button>
+        {total > 1 && (
+          <>
+            <button className="certs__nav certs__nav--prev" onClick={() => navigate("prev")} aria-label="Previous certificate">
+              <FaChevronLeft size={18} />
+            </button>
+            <button className="certs__nav certs__nav--next" onClick={() => navigate("next")} aria-label="Next certificate">
+              <FaChevronRight size={18} />
+            </button>
+          </>
+        )}
 
         {/* Certificate Card */}
         <div className={`certs__card glass-card ${isAnimating ? `certs__card--exit-${direction}` : "certs__card--enter"}`}>
@@ -89,11 +124,18 @@ const Certifications = () => {
           <div
             className="certs__image"
             onClick={() => setModalOpen(true)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" || e.key === " ") {
+                e.preventDefault();
+                setModalOpen(true);
+              }
+            }}
             role="button"
             tabIndex={0}
+            aria-label={`View ${cert.name} certificate`}
           >
-            {cert.image ? (
-              <img src={cert.image} alt={cert.name} />
+            {certImageUrl ? (
+              <img src={certImageUrl} alt={cert.name} />
             ) : (
               <div className="certs__image-placeholder">
                 <span>📜</span>
@@ -105,7 +147,21 @@ const Certifications = () => {
 
           {/* Content */}
           <div className="certs__content">
-            <h3 className="certs__name">{cert.name}</h3>
+            <div className="certs__title-row">
+              {(cert.icon || cert.customIconUrl) && (
+                <span className="certs__badge-icon">
+                  <DynamicIcon
+                    iconKey={cert.icon}
+                    customUrl={cert.customIconUrl}
+                    color={cert.iconColor}
+                    size={22}
+                    registry="cert"
+                    alt=""
+                  />
+                </span>
+              )}
+              <h3 className="certs__name">{cert.name}</h3>
+            </div>
 
             <div className="certs__meta">
               <span className="certs__issuer">Issued by: <strong>{cert.issuedBy}</strong></span>
@@ -120,7 +176,7 @@ const Certifications = () => {
 
             {/* Skills */}
             <div className="certs__skills">
-              {cert.skills.map((skill, i) => (
+              {(cert.skills || []).map((skill, i) => (
                 <span key={i} className="certs__skill-badge">{skill}</span>
               ))}
             </div>
@@ -133,20 +189,31 @@ const Certifications = () => {
                 <FaDownload size={13} />
                 View Credential
               </button>
+              {hasExternalVerify && (
+                <a
+                  href={verifyUrlResolved}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="btn-secondary"
+                >
+                  <FaExternalLinkAlt size={12} />
+                  Verify Online
+                </a>
+              )}
             </div>
           </div>
         </div>
 
         {/* Dots */}
         <div className="certs__dots">
-          {certifications.map((_, i) => (
+          {visibleCerts.map((_, i) => (
             <button
               key={i}
-              className={`certs__dot ${i === current ? "certs__dot--active" : ""}`}
+              className={`certs__dot ${i === safeCurrent ? "certs__dot--active" : ""}`}
               onClick={() => {
-                if (i !== current && !isAnimating) {
+                if (i !== safeCurrent && !isAnimating) {
                   setIsAnimating(true);
-                  setDirection(i > current ? "next" : "prev");
+                  setDirection(i > safeCurrent ? "next" : "prev");
                   setTimeout(() => { setCurrent(i); setIsAnimating(false); }, 400);
                 }
               }}
@@ -160,11 +227,11 @@ const Certifications = () => {
       {modalOpen && (
         <div className="certs__modal" onClick={() => setModalOpen(false)}>
           <div className="certs__modal-content" onClick={(e) => e.stopPropagation()}>
-            <button className="certs__modal-close" onClick={() => setModalOpen(false)}>
+            <button className="certs__modal-close" onClick={() => setModalOpen(false)} aria-label="Close certificate modal">
               <FaTimes size={20} />
             </button>
-            {cert.image ? (
-              <img src={cert.image} alt={cert.name} />
+            {certImageUrl ? (
+              <img src={certImageUrl} alt={cert.name} />
             ) : (
               <div className="certs__modal-placeholder">
                 <span>📜</span>

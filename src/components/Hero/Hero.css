@@ -332,6 +332,7 @@
 
 /* Orbital Floating Icons */
 .hero__orbit {
+  --orbit-radius: 215px;
   position: absolute;
   width: 520px;
   height: 520px;
@@ -342,6 +343,8 @@
 }
 
 .hero__orbit-icon {
+  --float-x: calc(var(--orbit-cos, 0) * var(--orbit-radius));
+  --float-y: calc(var(--orbit-sin, 0) * var(--orbit-radius));
   position: absolute;
   width: 44px;
   height: 44px;
@@ -453,20 +456,12 @@
   .hero__orbit {
     width: 380px;
     height: 380px;
+    --orbit-radius: 170px;
   }
 
   .hero__orbit-icon {
     width: 36px;
     height: 36px;
-  }
-
-  @keyframes orbitMove {
-    0% {
-      transform: rotate(var(--orbit-angle)) translateX(170px) rotate(calc(-1 * var(--orbit-angle)));
-    }
-    100% {
-      transform: rotate(calc(var(--orbit-angle) + 360deg)) translateX(170px) rotate(calc(-1 * (var(--orbit-angle) + 360deg)));
-    }
   }
 }
 
@@ -479,14 +474,6 @@
   .hero__orbit {
     width: 310px;
     height: 310px;
-  }
-
-  @keyframes orbitMove {
-    0% {
-      transform: rotate(var(--orbit-angle)) translateX(135px) rotate(calc(-1 * var(--orbit-angle)));
-    }
-    100% {
-      transform: rotate(calc(var(--orbit-angle) + 360deg)) translateX(135px) rotate(calc(-1 * (var(--orbit-angle) + 360deg)));
-    }
+    --orbit-radius: 135px;
   }
 }

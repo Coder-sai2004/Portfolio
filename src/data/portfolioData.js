@@ -375,7 +375,7 @@ export const codingPlatforms = [
     id: "github",
     name: "GitHub",
     logo: "github",
-    color: "#ffffff",
+    color: "var(--text-primary)",
     profileUrl: "https://github.com/Coder-sai2004",
     stats: {
       problemsSolved: 0,

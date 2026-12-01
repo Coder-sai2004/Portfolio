@@ -332,48 +332,6 @@ body {
   opacity: 0.06;
 }
 
-/* ---------- Snowfall / Particles (Dark Mode Only) ---------- */
-.snowfall {
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
-  z-index: 1;
-  overflow: hidden;
-}
-
-.snowfall__particle {
-  position: absolute;
-  width: 2px;
-  height: 2px;
-  background: rgba(255, 255, 255, 0.2);
-  border-radius: 50%;
-  animation: snowfall-drift linear infinite;
-}
-
-@keyframes snowfall-drift {
-  0% {
-    transform: translateY(-10px) translateX(0);
-    opacity: 0;
-  }
-  10% {
-    opacity: 0.25;
-  }
-  90% {
-    opacity: 0.25;
-  }
-  100% {
-    transform: translateY(100vh) translateX(30px);
-    opacity: 0;
-  }
-}
-
-[data-theme="light"] .snowfall {
-  display: none;
-}
-
 /* ---------- Light Mode Dot Pattern ---------- */
 .dot-pattern {
   display: none;
@@ -617,7 +575,7 @@ section[data-active="true"] .glass-card {
     transition-duration: 0.01ms !important;
   }
 
-  .snowfall,
+  .snow-canvas,
   .mouse-glow {
     display: none !important;
   }

@@ -1,10 +1,12 @@
 import { useEffect, useRef } from "react";
-import { aboutData } from "../../data/portfolioData";
-import { HiOutlineSparkles, HiOutlineRocketLaunch, HiOutlineAcademicCap } from "react-icons/hi2";
+import { usePortfolio } from "../../context/portfolioStore";
+import { HiOutlineRocketLaunch, HiOutlineAcademicCap } from "react-icons/hi2";
 import { FaHandshake } from "react-icons/fa";
 import "./About.css";
 
 const About = () => {
+  const { portfolio } = usePortfolio();
+  const { aboutData } = portfolio;
   const sectionRef = useRef(null);
 
   useEffect(() => {

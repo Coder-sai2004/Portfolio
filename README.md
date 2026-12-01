@@ -43,8 +43,8 @@ Ensure you have [Node.js](https://nodejs.org/) installed (v18+ recommended).
 
 1. **Clone the repository**:
    ```bash
-   git clone https://github.com/YOUR_USERNAME/Portfolio-v2.git
-   cd Portfolio-v2
+   git clone https://github.com/Coder-sai2004/Portfolio.git
+   cd Portfolio
    ```
 
 2. **Install dependencies**:
@@ -80,5 +80,5 @@ npm run preview
 
 ## 📄 License
 
-This project is open-source and available under the [MIT License](LICENSE).
+This project is open-source and available under the MIT License.
 

@@ -1,20 +1,8 @@
 import { useState, useEffect, useRef, useCallback } from "react";
-import { codingPlatforms } from "../../data/portfolioData";
-import { FaChevronLeft, FaChevronRight, FaExternalLinkAlt, FaCode, FaLinkedinIn } from "react-icons/fa";
-import {
-  SiLeetcode, SiGeeksforgeeks, SiCodechef, SiHackerrank, SiGithub
-} from "react-icons/si";
+import { usePortfolio } from "../../context/portfolioStore";
+import { PLATFORM_ICON_MAP } from "../../data/iconRegistry";
+import { FaChevronLeft, FaChevronRight, FaExternalLinkAlt } from "react-icons/fa";
 import "./Coding.css";
-
-const platformIcons = {
-  leetcode: SiLeetcode,
-  codechef: SiCodechef,
-  gfg: SiGeeksforgeeks,
-  hackerrank: SiHackerrank,
-  codolio: FaCode,
-  github: SiGithub,
-  linkedin: FaLinkedinIn,
-};
 
 // Count-up hook
 const useCountUp = (target, duration = 1500, shouldStart = false) => {
@@ -61,15 +49,26 @@ const StatCounter = ({ value, label, shouldCount }) => {
 };
 
 const Coding = () => {
+  const { portfolio } = usePortfolio();
+  const visiblePlatforms = (portfolio.codingPlatforms || []).filter((p) => p.visible !== false);
+
   const [activeIndex, setActiveIndex] = useState(0);
   const [shouldCount, setShouldCount] = useState(false);
   const [isPaused, setIsPaused] = useState(false);
   const sectionRef = useRef(null);
   const autoSlideRef = useRef(null);
 
-  const total = codingPlatforms.length;
+  const total = visiblePlatforms.length;
+  const safeActiveIndex = total > 0 ? activeIndex % total : 0;
+
+  useEffect(() => {
+    if (total > 0 && activeIndex >= total) {
+      setActiveIndex(0);
+    }
+  }, [activeIndex, total]);
 
   const navigate = useCallback((dir) => {
+    if (total <= 1) return;
     setActiveIndex((prev) =>
       dir === "next" ? (prev + 1) % total : (prev - 1 + total) % total
     );
@@ -94,31 +93,30 @@ const Coding = () => {
     items?.forEach((item) => observer.observe(item));
 
     return () => observer.disconnect();
-  }, []);
+  }, [total]);
 
   // Auto-slide
   useEffect(() => {
-    if (isPaused) return;
+    if (isPaused || total <= 1) return;
 
     autoSlideRef.current = setInterval(() => {
       navigate("next");
     }, 4000);
 
     return () => clearInterval(autoSlideRef.current);
-  }, [isPaused, navigate]);
+  }, [isPaused, navigate, total]);
 
   const getCardClass = (index) => {
-    if (index === activeIndex) return "coding__card--active";
+    if (index === safeActiveIndex) return "coding__card--active";
     
-    const diff = (index - activeIndex + total) % total;
+    const diff = (index - safeActiveIndex + total) % total;
     if (diff === 1 || (diff === total - 1 && total <= 3)) return "coding__card--next";
     if (diff === total - 1 || (diff === 1 && total <= 3)) return "coding__card--prev";
     
     return "coding__card--hidden";
   };
 
-  const activePlatform = codingPlatforms[activeIndex];
-  const PlatformIcon = platformIcons[activePlatform.id];
+  if (total === 0) return null;
 
   return (
     <section id="coding" className="coding section" ref={sectionRef}>
@@ -133,22 +131,26 @@ const Coding = () => {
         onMouseLeave={() => setIsPaused(false)}
       >
         {/* Nav Arrows */}
-        <button className="coding__nav coding__nav--prev" onClick={() => navigate("prev")} aria-label="Previous platform">
-          <FaChevronLeft size={18} />
-        </button>
-        <button className="coding__nav coding__nav--next" onClick={() => navigate("next")} aria-label="Next platform">
-          <FaChevronRight size={18} />
-        </button>
+        {total > 1 && (
+          <>
+            <button className="coding__nav coding__nav--prev" onClick={() => navigate("prev")} aria-label="Previous platform">
+              <FaChevronLeft size={18} />
+            </button>
+            <button className="coding__nav coding__nav--next" onClick={() => navigate("next")} aria-label="Next platform">
+              <FaChevronRight size={18} />
+            </button>
+          </>
+        )}
 
         {/* 3D Cards */}
         <div className="coding__cards">
-          {codingPlatforms.map((platform, index) => {
-            const Icon = platformIcons[platform.id];
+          {visiblePlatforms.map((platform, index) => {
+            const Icon = PLATFORM_ICON_MAP[platform.logo || platform.id] || PLATFORM_ICON_MAP.code;
             const cardClass = getCardClass(index);
 
             return (
               <div
-                key={platform.id}
+                key={platform.id || index}
                 className={`coding__card glass-card ${cardClass}`}
                 style={{ "--platform-color": platform.color }}
                 onClick={() => {
@@ -170,22 +172,22 @@ const Coding = () => {
                 {cardClass === "coding__card--active" && (
                   <>
                     <div className="coding__stats">
-                      {platform.stats.problemsSolved > 0 && (
+                      {platform.stats?.problemsSolved > 0 && (
                         <StatCounter value={platform.stats.problemsSolved} label="Problems Solved" shouldCount={shouldCount} />
                       )}
-                      {platform.stats.contestRating > 0 && (
+                      {platform.stats?.contestRating > 0 && (
                         <StatCounter value={platform.stats.contestRating} label="Contest Rating" shouldCount={shouldCount} />
                       )}
-                      {platform.stats.contestCount > 0 && (
+                      {platform.stats?.contestCount > 0 && (
                         <StatCounter value={platform.stats.contestCount} label="Contests" shouldCount={shouldCount} />
                       )}
-                      {platform.stats.repos > 0 && (
+                      {platform.stats?.repos > 0 && (
                         <StatCounter value={platform.stats.repos} label="Repositories" shouldCount={shouldCount} />
                       )}
-                      {platform.stats.contributions > 0 && (
+                      {platform.stats?.contributions > 0 && (
                         <StatCounter value={platform.stats.contributions} label="Contributions" shouldCount={shouldCount} />
                       )}
-                      {platform.stats.highestRank && (
+                      {platform.stats?.highestRank && (
                         <div className="coding__stat">
                           <span className="coding__stat-value">{platform.stats.highestRank}</span>
                           <span className="coding__stat-label">Highest Rank</span>
@@ -195,7 +197,7 @@ const Coding = () => {
 
                     {/* Achievements */}
                     <div className="coding__achievements">
-                      {platform.achievements.map((a, i) => (
+                      {(platform.achievements || []).map((a, i) => (
                         <span
                           key={i}
                           className="coding__achievement"
@@ -226,16 +228,16 @@ const Coding = () => {
 
         {/* Dots */}
         <div className="coding__dots">
-          {codingPlatforms.map((_, i) => (
+          {visiblePlatforms.map((platform, i) => (
             <button
-              key={i}
-              className={`coding__dot ${i === activeIndex ? "coding__dot--active" : ""}`}
-              style={i === activeIndex ? { background: codingPlatforms[activeIndex].color } : {}}
+              key={platform.id || i}
+              className={`coding__dot ${i === safeActiveIndex ? "coding__dot--active" : ""}`}
+              style={i === safeActiveIndex ? { background: visiblePlatforms[safeActiveIndex].color } : {}}
               onClick={() => {
                 setActiveIndex(i);
                 setShouldCount(true);
               }}
-              aria-label={`Go to ${codingPlatforms[i].name}`}
+              aria-label={`Go to ${platform.name}`}
             />
           ))}
         </div>

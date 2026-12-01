@@ -10,6 +10,10 @@ import Journey from "./components/Journey/Journey";
 import Certifications from "./components/Certifications/Certifications";
 import Contact from "./components/Contact/Contact";
 import SnowBackground from "./components/SnowBackground/SnowBackground";
+import AdminModal from "./components/Admin/AdminModal";
+
+const isAdminUrl = () =>
+  window.location.hash === "#admin" || window.location.pathname === "/admin";
 
 const App = () => {
   // Theme state — persisted in localStorage
@@ -31,6 +35,37 @@ const App = () => {
   });
 
   const [mousePos, setMousePos] = useState({ x: -500, y: -500 });
+  const [adminOpen, setAdminOpen] = useState(() => isAdminUrl());
+
+  // Open admin via #admin / /admin or Ctrl+Shift+A shortcut
+  useEffect(() => {
+    const syncFromUrl = () => {
+      if (isAdminUrl()) setAdminOpen(true);
+    };
+
+    const handleShortcut = (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === "a") {
+        e.preventDefault();
+        setAdminOpen((prev) => !prev);
+      }
+    };
+
+    window.addEventListener("hashchange", syncFromUrl);
+    window.addEventListener("popstate", syncFromUrl);
+    window.addEventListener("keydown", handleShortcut);
+    return () => {
+      window.removeEventListener("hashchange", syncFromUrl);
+      window.removeEventListener("popstate", syncFromUrl);
+      window.removeEventListener("keydown", handleShortcut);
+    };
+  }, []);
+
+  const closeAdmin = useCallback(() => {
+    setAdminOpen(false);
+    if (window.location.hash === "#admin" || window.location.pathname === "/admin") {
+      window.history.replaceState(null, "", "/");
+    }
+  }, []);
 
   // Apply light/dark theme
   useEffect(() => {
@@ -129,6 +164,9 @@ const App = () => {
         <div className="gradient-divider" />
         <Contact />
       </div>
+
+      {/* Password-Protected Admin Studio (#admin, /admin, or Ctrl+Shift+A) */}
+      <AdminModal isOpen={adminOpen} onClose={closeAdmin} />
     </>
   );
 };

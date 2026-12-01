@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from "react";
-import { contactInfo, personalInfo } from "../../data/portfolioData";
+import { usePortfolio } from "../../context/portfolioStore";
+import { resolveAssetUrl } from "../../data/assetRegistry";
 import emailjs from "@emailjs/browser";
 import {
   FaGithub, FaLinkedinIn, FaEnvelope, FaMapMarkerAlt, FaFileAlt,
@@ -12,6 +13,9 @@ import { HiOutlineCheckCircle } from "react-icons/hi2";
 import "./Contact.css";
 
 const Contact = () => {
+  const { portfolio } = usePortfolio();
+  const { contactInfo, personalInfo } = portfolio;
+  const resumeHref = resolveAssetUrl(personalInfo.resumeUrl) || "/resume.pdf";
   const [formData, setFormData] = useState({ name: "", email: "", message: "" });
   const [status, setStatus] = useState("idle"); // idle, sending, success, error
   const sectionRef = useRef(null);
@@ -42,10 +46,10 @@ const Contact = () => {
 
     try {
       await emailjs.sendForm(
-        "service_cr5b5fe",
-        "template_9ae8tho",
+        import.meta.env.VITE_EMAILJS_SERVICE_ID || "service_cr5b5fe",
+        import.meta.env.VITE_EMAILJS_TEMPLATE_ID || "template_9ae8tho",
         e.target,
-        "86yP0-wOUmLIwVStF"
+        import.meta.env.VITE_EMAILJS_PUBLIC_KEY || "86yP0-wOUmLIwVStF"
       );
       setStatus("success");
       setFormData({ name: "", email: "", message: "" });
@@ -63,7 +67,7 @@ const Contact = () => {
     { icon: SiLeetcode, label: "LeetCode", url: personalInfo.socials.leetcode },
     { icon: SiCodechef, label: "CodeChef", url: personalInfo.socials.codechef },
     { icon: SiGeeksforgeeks, label: "GeeksforGeeks", url: personalInfo.socials.gfg },
-    { icon: FaFileAlt, label: "Resume", url: personalInfo.resumeUrl },
+    { icon: FaFileAlt, label: "Resume", url: resumeHref },
   ];
 
   return (

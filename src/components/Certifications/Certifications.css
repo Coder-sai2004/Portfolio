@@ -152,6 +152,24 @@
   gap: var(--space-md);
 }
 
+.certs__title-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
+.certs__badge-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: var(--radius-sm);
+  background: rgba(124, 106, 239, 0.1);
+  border: 1px solid rgba(124, 106, 239, 0.2);
+  flex-shrink: 0;
+}
+
 .certs__name {
   font-family: 'Outfit', sans-serif;
   font-size: 1.3rem;

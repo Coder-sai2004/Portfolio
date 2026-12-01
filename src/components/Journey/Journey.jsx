@@ -1,9 +1,13 @@
 import { useState, useEffect, useRef } from "react";
-import { journey } from "../../data/portfolioData";
+import { usePortfolio } from "../../context/portfolioStore";
+import { resolveAssetUrl } from "../../data/assetRegistry";
 import { FaChevronLeft, FaChevronRight, FaTimes, FaExpand } from "react-icons/fa";
 import "./Journey.css";
 
 const Journey = () => {
+  const { portfolio } = usePortfolio();
+  const visibleJourney = (portfolio.journey || []).filter((m) => m.visible !== false);
+
   const sectionRef = useRef(null);
   const timelineRef = useRef(null);
   const [modalImages, setModalImages] = useState(null);
@@ -45,10 +49,10 @@ const Journey = () => {
     items?.forEach((item) => observer.observe(item));
 
     return () => observer.disconnect();
-  }, []);
+  }, [visibleJourney.length]);
 
   const navigateImages = (milestoneId, dir) => {
-    const milestone = journey.find((m) => m.id === milestoneId);
+    const milestone = visibleJourney.find((m) => m.id === milestoneId);
     if (!milestone) return;
     const totalImages = milestone.images.length;
     setImageIndices((prev) => {
@@ -70,6 +74,21 @@ const Journey = () => {
     setModalIndex(0);
   };
 
+  useEffect(() => {
+    if (!modalImages) return;
+    const handleKeyDown = (e) => {
+      if (e.key === "Escape") {
+        closeModal();
+      } else if (e.key === "ArrowLeft" && modalImages.length > 1) {
+        setModalIndex((prev) => (prev - 1 + modalImages.length) % modalImages.length);
+      } else if (e.key === "ArrowRight" && modalImages.length > 1) {
+        setModalIndex((prev) => (prev + 1) % modalImages.length);
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [modalImages]);
+
   return (
     <section id="journey" className="journey section" ref={sectionRef}>
       <div className="section__header reveal">
@@ -82,8 +101,10 @@ const Journey = () => {
           <div className="journey__line-fill" />
         </div>
 
-        {journey.map((milestone, index) => {
-          const currentImgIndex = imageIndices[milestone.id] || 0;
+        {visibleJourney.map((milestone, index) => {
+          const validImages = (milestone.images || []).filter((img) => Boolean(img.src));
+          const currentImgIndex = validImages.length ? (imageIndices[milestone.id] || 0) % validImages.length : 0;
+          const activeImgSrc = resolveAssetUrl(validImages[currentImgIndex]?.src);
           const isLeft = index % 2 === 0;
 
           return (
@@ -120,42 +141,44 @@ const Journey = () => {
                   </div>
                 )}
 
-                {/* Image Carousel */}
-                {milestone.images.length > 0 && (
+                {/* Image Carousel — only shown when milestone has actual photos */}
+                {validImages.length > 0 && (
                   <div className="journey__gallery">
                     <div className="journey__gallery-viewer">
                       <div className="journey__gallery-image">
-                        {milestone.images[currentImgIndex]?.src ? (
+                        {activeImgSrc ? (
                           <img
-                            src={milestone.images[currentImgIndex].src}
-                            alt={milestone.images[currentImgIndex].caption}
+                            src={activeImgSrc}
+                            alt={validImages[currentImgIndex]?.caption || "Journey photo"}
                           />
                         ) : (
                           <div className="journey__gallery-placeholder">
                             <span>📷</span>
-                            <span>{milestone.images[currentImgIndex]?.caption || "Photo"}</span>
+                            <span>{validImages[currentImgIndex]?.caption || "Photo"}</span>
                           </div>
                         )}
                         <button
                           className="journey__gallery-expand"
-                          onClick={() => openModal(milestone.images, currentImgIndex)}
+                          onClick={() => openModal(validImages, currentImgIndex)}
                           aria-label="Expand image"
                         >
                           <FaExpand size={12} />
                         </button>
                       </div>
 
-                      {milestone.images.length > 1 && (
+                      {validImages.length > 1 && (
                         <>
                           <button
                             className="journey__gallery-nav journey__gallery-nav--prev"
                             onClick={() => navigateImages(milestone.id, "prev")}
+                            aria-label="Previous milestone image"
                           >
                             <FaChevronLeft size={12} />
                           </button>
                           <button
                             className="journey__gallery-nav journey__gallery-nav--next"
                             onClick={() => navigateImages(milestone.id, "next")}
+                            aria-label="Next milestone image"
                           >
                             <FaChevronRight size={12} />
                           </button>
@@ -163,8 +186,8 @@ const Journey = () => {
                       )}
                     </div>
                     <span className="journey__gallery-caption">
-                      {milestone.images[currentImgIndex]?.caption}
-                      {milestone.images.length > 1 && ` (${currentImgIndex + 1}/${milestone.images.length})`}
+                      {validImages[currentImgIndex]?.caption}
+                      {validImages.length > 1 && ` (${currentImgIndex + 1}/${validImages.length})`}
                     </span>
                   </div>
                 )}
@@ -186,11 +209,11 @@ const Journey = () => {
       {modalImages && (
         <div className="journey__modal" onClick={closeModal}>
           <div className="journey__modal-content" onClick={(e) => e.stopPropagation()}>
-            <button className="journey__modal-close" onClick={closeModal}>
+            <button className="journey__modal-close" onClick={closeModal} aria-label="Close image modal">
               <FaTimes size={20} />
             </button>
             {modalImages[modalIndex]?.src ? (
-              <img src={modalImages[modalIndex].src} alt={modalImages[modalIndex].caption} />
+              <img src={resolveAssetUrl(modalImages[modalIndex].src)} alt={modalImages[modalIndex].caption} />
             ) : (
               <div className="journey__modal-placeholder">
                 <span>📷</span>

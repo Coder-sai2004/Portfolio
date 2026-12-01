@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef, useMemo } from "react";
-import { personalInfo } from "../../data/portfolioData";
+import { usePortfolio } from "../../context/portfolioStore";
+import { resolveAssetUrl } from "../../data/assetRegistry";
 import {
   FaPython, FaReact, FaHtml5, FaCss3Alt, FaGitAlt, FaGithub, FaJsSquare,
   FaLinkedinIn, FaEnvelope, FaDownload
@@ -7,7 +8,6 @@ import {
 import {
   SiFlask, SiPostgresql
 } from "react-icons/si";
-import { HiOutlineSparkles } from "react-icons/hi2";
 import { BsRobot } from "react-icons/bs";
 import "./Hero.css";
 
@@ -17,30 +17,41 @@ const orbitIcons = [
   { Icon: FaReact, name: "React", color: "#61DAFB" },
   { Icon: FaHtml5, name: "HTML5", color: "#E34F26" },
   { Icon: FaCss3Alt, name: "CSS3", color: "#1572B6" },
-  { Icon: SiFlask, name: "Flask", color: "#ffffff" },
+  { Icon: SiFlask, name: "Flask", color: "var(--text-primary)" },
   { Icon: FaGitAlt, name: "Git", color: "#F05032" },
-  { Icon: FaGithub, name: "GitHub", color: "#ffffff" },
+  { Icon: FaGithub, name: "GitHub", color: "var(--text-primary)" },
   { Icon: SiPostgresql, name: "PostgreSQL", color: "#4169E1" },
   { Icon: BsRobot, name: "AI/ML", color: "#8b5cf6" },
 ];
 
 const Hero = () => {
+  const { portfolio } = usePortfolio();
+  const { personalInfo } = portfolio;
+  const roles = personalInfo.roles?.length ? personalInfo.roles : ["Developer"];
+  const profileImageUrl = resolveAssetUrl(personalInfo.profileImage);
+  const resumeHref = resolveAssetUrl(personalInfo.resumeUrl) || "/resume.pdf";
+
   const [roleIndex, setRoleIndex] = useState(0);
   const [isTransitioning, setIsTransitioning] = useState(false);
+  const [imgError, setImgError] = useState(false);
   const heroRef = useRef(null);
   const [mousePos, setMousePos] = useState({ x: 0, y: 0 });
+
+  useEffect(() => {
+    setImgError(false);
+  }, [profileImageUrl]);
 
   // Role switcher
   useEffect(() => {
     const interval = setInterval(() => {
       setIsTransitioning(true);
       setTimeout(() => {
-        setRoleIndex((prev) => (prev + 1) % personalInfo.roles.length);
+        setRoleIndex((prev) => (prev + 1) % roles.length);
         setIsTransitioning(false);
       }, 400);
     }, 3000);
     return () => clearInterval(interval);
-  }, []);
+  }, [roles.length]);
 
   // Parallax mouse tracking
   useEffect(() => {
@@ -60,9 +71,8 @@ const Hero = () => {
   const orbitElements = useMemo(() => {
     return orbitIcons.map((item, i) => {
       const angleRad = ((360 / orbitIcons.length) * i * Math.PI) / 180;
-      const radius = 215;
-      const floatX = Math.round(Math.cos(angleRad) * radius);
-      const floatY = Math.round(Math.sin(angleRad) * radius);
+      const orbitCos = Number(Math.cos(angleRad).toFixed(4));
+      const orbitSin = Number(Math.sin(angleRad).toFixed(4));
       const floatDx = (i % 2 === 0 ? 1 : -1) * (7 + (i % 4) * 3);
       const floatDy = (i % 3 === 0 ? -1 : 1) * (9 + (i % 3) * 4);
       const duration = 4.5 + (i % 4) * 0.8;
@@ -74,8 +84,8 @@ const Hero = () => {
           className="hero__orbit-icon tooltip-wrapper"
           data-tooltip={item.name}
           style={{
-            "--float-x": `${floatX}px`,
-            "--float-y": `${floatY}px`,
+            "--orbit-cos": orbitCos,
+            "--orbit-sin": orbitSin,
             "--float-dx": `${floatDx}px`,
             "--float-dy": `${floatDy}px`,
             "--float-duration": `${duration}s`,
@@ -105,7 +115,7 @@ const Hero = () => {
           {/* Availability Badge */}
           <div className="hero__badge">
             <span className="hero__badge-dot" />
-            <span>👋 Available for Full-Time Opportunities</span>
+            <span>{personalInfo.availabilityText || "👋 Available for Full-Time Opportunities"}</span>
           </div>
 
           {/* Name */}
@@ -116,7 +126,7 @@ const Hero = () => {
           {/* Role Switcher */}
           <div className="hero__role-container">
             <span className={`hero__role ${isTransitioning ? "hero__role--exit" : "hero__role--enter"}`}>
-              {personalInfo.roles[roleIndex]}
+              {roles[roleIndex % roles.length]}
             </span>
           </div>
 
@@ -135,7 +145,7 @@ const Hero = () => {
 
           {/* CTA Buttons */}
           <div className="hero__cta">
-            <a href={personalInfo.resumeUrl} target="_blank" rel="noopener noreferrer" className="btn-primary">
+            <a href={resumeHref} target="_blank" rel="noopener noreferrer" className="btn-primary">
               <FaDownload size={14} />
               View Resume
             </a>
@@ -173,14 +183,17 @@ const Hero = () => {
             <div className="hero__photo-ring" />
             <div className="hero__photo-glow" />
             <div className="hero__photo">
-              <img
-                src={personalInfo.profileImage}
-                alt={personalInfo.fullName}
-                onError={(e) => {
-                  e.target.style.display = "none";
-                  e.target.parentElement.innerHTML = `<div class="hero__photo-placeholder">${personalInfo.name.charAt(0)}</div>`;
-                }}
-              />
+              {!imgError && profileImageUrl ? (
+                <img
+                  src={profileImageUrl}
+                  alt={personalInfo.fullName}
+                  onError={() => setImgError(true)}
+                />
+              ) : (
+                <div className="hero__photo-placeholder">
+                  {personalInfo.name.charAt(0)}
+                </div>
+              )}
             </div>
           </div>
 
