@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback } from "react";
 import { usePortfolio, DEFAULT_PORTFOLIO_DATA } from "../../context/portfolioStore";
+import { BUILT_IN_PRESETS } from "../../data/presets";
 import {
   PersonalEditor,
   AboutEditor,
@@ -166,7 +167,7 @@ const AdminModal = ({ isOpen, onClose }) => {
     try {
       await resetPortfolio();
       setDraft(clone(DEFAULT_PORTFOLIO_DATA));
-      setDraftPresets([]);
+      setDraftPresets(clone(BUILT_IN_PRESETS));
       setSelectedPreset("default");
       setStatusMsg({ type: "ok", text: "Portfolio restored to default content." });
     } catch (err) {
@@ -207,10 +208,13 @@ const AdminModal = ({ isOpen, onClose }) => {
   };
 
   const handleDeletePreset = () => {
-    if (selectedPreset === "default") return;
+    const currentPresetObj = draftPresets.find((p) => p.id === selectedPreset);
+    if (selectedPreset === "default" || currentPresetObj?.isBuiltIn) return;
     setDraftPresets(draftPresets.filter((p) => p.id !== selectedPreset));
     setSelectedPreset("default");
   };
+
+  const selectedPresetObj = draftPresets.find((p) => p.id === selectedPreset);
 
   if (authState !== "authenticated") {
     return (
@@ -345,7 +349,7 @@ const AdminModal = ({ isOpen, onClose }) => {
                 </option>
               ))}
             </select>
-            {selectedPreset !== "default" && (
+            {selectedPreset !== "default" && !selectedPresetObj?.isBuiltIn && (
               <button
                 type="button"
                 className="admin-btn admin-btn--danger admin-btn--sm"

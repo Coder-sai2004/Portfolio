@@ -4,10 +4,19 @@ import {
   PortfolioContext,
   mergeWithDefaults,
 } from "./portfolioStore";
+import { BUILT_IN_PRESETS } from "../data/presets";
+
+const mergePresets = (customPresets = []) => {
+  const builtInIds = new Set(BUILT_IN_PRESETS.map((p) => p.id));
+  const filteredCustom = (Array.isArray(customPresets) ? customPresets : []).filter(
+    (p) => p && p.id && !builtInIds.has(p.id)
+  );
+  return [...BUILT_IN_PRESETS, ...filteredCustom];
+};
 
 export const PortfolioProvider = ({ children }) => {
   const [portfolio, setPortfolio] = useState(DEFAULT_PORTFOLIO_DATA);
-  const [presets, setPresets] = useState([]);
+  const [presets, setPresets] = useState(() => mergePresets([]));
   const [activePresetId, setActivePresetId] = useState("default");
   const [updatedAt, setUpdatedAt] = useState(null);
   const [isLiveLoaded, setIsLiveLoaded] = useState(false);
@@ -22,12 +31,12 @@ export const PortfolioProvider = ({ children }) => {
       const payload = await res.json();
       if (payload?.data?.content) {
         setPortfolio(mergeWithDefaults(payload.data.content));
-        setPresets(Array.isArray(payload.data.presets) ? payload.data.presets : []);
+        setPresets(mergePresets(payload.data.presets));
         setActivePresetId(payload.data.activePresetId || "default");
         setUpdatedAt(payload.data.updatedAt || null);
       } else {
         setPortfolio(DEFAULT_PORTFOLIO_DATA);
-        setPresets([]);
+        setPresets(mergePresets([]));
         setActivePresetId("default");
         setUpdatedAt(null);
       }
@@ -42,13 +51,14 @@ export const PortfolioProvider = ({ children }) => {
   }, [refreshPortfolio]);
 
   const savePortfolio = useCallback(async ({ content, presets: nextPresets, activePresetId: nextPresetId }) => {
+    const customPresetsToStore = (nextPresets ?? presets).filter((p) => !p.isBuiltIn);
     const res = await fetch("/api/portfolio", {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
       credentials: "include",
       body: JSON.stringify({
         content,
-        presets: nextPresets ?? presets,
+        presets: customPresetsToStore,
         activePresetId: nextPresetId ?? activePresetId,
       }),
     });
@@ -68,7 +78,7 @@ export const PortfolioProvider = ({ children }) => {
     const savedRecord = result.data;
     if (savedRecord?.content) {
       setPortfolio(mergeWithDefaults(savedRecord.content));
-      setPresets(Array.isArray(savedRecord.presets) ? savedRecord.presets : []);
+      setPresets(mergePresets(savedRecord.presets));
       setActivePresetId(savedRecord.activePresetId || "default");
       setUpdatedAt(savedRecord.updatedAt || null);
     }
@@ -94,7 +104,7 @@ export const PortfolioProvider = ({ children }) => {
     }
 
     setPortfolio(DEFAULT_PORTFOLIO_DATA);
-    setPresets([]);
+    setPresets(mergePresets([]));
     setActivePresetId("default");
     setUpdatedAt(null);
   }, []);
