@@ -39,6 +39,9 @@ export default async (req) => {
     const record = {
       content: payload.content,
       presets: Array.isArray(payload.presets) ? payload.presets : [],
+      deletedPresetIds: Array.isArray(payload.deletedPresetIds)
+        ? payload.deletedPresetIds
+        : [],
       activePresetId: payload.activePresetId || "default",
       updatedAt: new Date().toISOString(),
     };

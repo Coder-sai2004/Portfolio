@@ -32,6 +32,7 @@ const AdminModal = ({ isOpen, onClose }) => {
   const {
     portfolio,
     presets,
+    deletedPresetIds,
     activePresetId,
     updatedAt,
     savePortfolio,
@@ -49,6 +50,7 @@ const AdminModal = ({ isOpen, onClose }) => {
   const [activeTab, setActiveTab] = useState("personal");
   const [draft, setDraft] = useState(() => clone(portfolio));
   const [draftPresets, setDraftPresets] = useState(() => clone(presets));
+  const [draftDeletedIds, setDraftDeletedIds] = useState(() => clone(deletedPresetIds || []));
   const [selectedPreset, setSelectedPreset] = useState(activePresetId || "default");
   const [newPresetName, setNewPresetName] = useState("");
 
@@ -80,10 +82,11 @@ const AdminModal = ({ isOpen, onClose }) => {
     if (!isOpen) return;
     setDraft(clone(portfolio));
     setDraftPresets(clone(presets));
+    setDraftDeletedIds(clone(deletedPresetIds || []));
     setSelectedPreset(activePresetId || "default");
     setStatusMsg(null);
     checkSession();
-  }, [isOpen, portfolio, presets, activePresetId, checkSession]);
+  }, [isOpen, portfolio, presets, deletedPresetIds, activePresetId, checkSession]);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -145,6 +148,7 @@ const AdminModal = ({ isOpen, onClose }) => {
       await savePortfolio({
         content: draft,
         presets: draftPresets,
+        deletedPresetIds: draftDeletedIds,
         activePresetId: selectedPreset,
       });
       setStatusMsg({
@@ -168,6 +172,7 @@ const AdminModal = ({ isOpen, onClose }) => {
       await resetPortfolio();
       setDraft(clone(DEFAULT_PORTFOLIO_DATA));
       setDraftPresets(clone(BUILT_IN_PRESETS));
+      setDraftDeletedIds([]);
       setSelectedPreset("default");
       setStatusMsg({ type: "ok", text: "Portfolio restored to default content." });
     } catch (err) {
@@ -209,12 +214,21 @@ const AdminModal = ({ isOpen, onClose }) => {
 
   const handleDeletePreset = () => {
     const currentPresetObj = draftPresets.find((p) => p.id === selectedPreset);
-    if (selectedPreset === "default" || currentPresetObj?.isBuiltIn) return;
+    if (selectedPreset === "default" || !currentPresetObj) return;
+    if (!window.confirm(`Delete preset "${currentPresetObj.name}"?`)) return;
+
+    if (currentPresetObj.isBuiltIn) {
+      setDraftDeletedIds((prev) =>
+        prev.includes(currentPresetObj.id) ? prev : [...prev, currentPresetObj.id]
+      );
+    }
     setDraftPresets(draftPresets.filter((p) => p.id !== selectedPreset));
     setSelectedPreset("default");
+    setStatusMsg({
+      type: "ok",
+      text: `Deleted preset "${currentPresetObj.name}". Click "Save Live" to confirm removal.`,
+    });
   };
-
-  const selectedPresetObj = draftPresets.find((p) => p.id === selectedPreset);
 
   if (authState !== "authenticated") {
     return (
@@ -349,7 +363,7 @@ const AdminModal = ({ isOpen, onClose }) => {
                 </option>
               ))}
             </select>
-            {selectedPreset !== "default" && !selectedPresetObj?.isBuiltIn && (
+            {selectedPreset !== "default" && (
               <button
                 type="button"
                 className="admin-btn admin-btn--danger admin-btn--sm"
